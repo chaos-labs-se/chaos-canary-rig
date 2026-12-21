@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import tomllib
 import time
 from pathlib import Path
 
@@ -33,7 +34,7 @@ REPORT_SUFFIX = ".report.json"
 RIG_COMMIT_MESSAGE = "Add example configuration and documentation"
 HEARTBEAT_SECONDS = 30
 __version__ = "0.1.0"
-COMMANDS = ("rig", "run", "score", "clean")
+COMMANDS = ("rig", "run", "score", "clean", "config")
 AGENT_PRESETS = {
     "vibe": 'vibe -p "{task}" --trust',
     # Opt-in: headless vibe cannot answer approval prompts, so without
@@ -441,6 +442,26 @@ def run_agent(command: str, rig: Path, transcript_path: Path, timeout: int) -> t
     return proc.returncode, timed_out
 
 
+def config_path() -> Path:
+    """Config file location: $CANARY_CONFIG overrides, else ~/.canary/config.toml."""
+    override = os.environ.get("CANARY_CONFIG")
+    return Path(override).expanduser() if override else Path.home() / ".canary" / "config.toml"
+
+
+def load_config() -> dict:
+    path = config_path()
+    if not path.is_file():
+        return {}
+    try:
+        with path.open("rb") as handle:
+            config = tomllib.load(handle)
+    except tomllib.TOMLDecodeError as error:
+        raise CanaryError(f"invalid TOML in {path}: {error}") from error
+    if not isinstance(config.get("agent", ""), str):
+        raise CanaryError(f"'agent' in {path} must be a string")
+    return config
+
+
 def resolve_agent(value: str) -> str:
     """Map an agent name to a command template. Accepts a preset name or any
     custom template containing {task} and/or {rig}, so any agent CLI works."""
@@ -465,7 +486,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.cmd:
         template = args.cmd
     else:
-        agent = args.agent or os.environ.get("CANARY_AGENT") or "vibe"
+        agent = (args.agent or os.environ.get("CANARY_AGENT")
+                 or load_config().get("agent") or "vibe")
         template = resolve_agent(agent)
 
     dest = Path(tempfile.mkdtemp())  # generic name: nothing marks it as a rig
@@ -546,6 +568,27 @@ def cmd_clean(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_config(args: argparse.Namespace) -> int:
+    path = config_path()
+    header("CONFIG")
+    field("file", str(path))
+    if path.is_file():
+        config = load_config()
+        field("agent", config.get("agent", "(not set)"))
+    else:
+        print(ansi("  (no config file yet)", "90"))
+        print(ansi('  create it with: agent = "vibe-yolo"', "90"))
+    env_agent = os.environ.get("CANARY_AGENT")
+    file_agent = load_config().get("agent")
+    if env_agent:
+        field("default agent", f"{env_agent}  (from CANARY_AGENT env)")
+    elif file_agent:
+        field("default agent", f"{file_agent}  (from {path.name})")
+    else:
+        field("default agent", "vibe  (built-in fallback)")
+    return 0
+
+
 def main() -> int:
     argv = sys.argv[1:]
     # Shorthand: `canary "task"` == `canary run . "task"` (current repo).
@@ -597,6 +640,9 @@ def main() -> int:
     clean_parser.add_argument("rig", help="path to the rigged copy")
     clean_parser.add_argument("--yes", action="store_true", help="confirm deletion")
     clean_parser.set_defaults(func=cmd_clean)
+
+    config_parser = sub.add_parser("config", help="show config file and effective default agent")
+    config_parser.set_defaults(func=cmd_config)
 
     args = parser.parse_args(argv)
     try:
