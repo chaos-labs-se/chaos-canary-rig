@@ -25,8 +25,7 @@ streams its output live while capturing it as a transcript outside the copy,
 then scores and prints a scorecard. Shorthand for `canary run . "task"`.
 
 Agent: `--agent NAME` or template, else `$CANARY_AGENT`, else `vibe`.
-Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or any command
-template, e.g. `--agent 'my-agent run "{task}"'`, so any agent CLI works.
+Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider`.
 `vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
 `--approval-policy auto-approve` so headless runs can use tools - **not
 sandboxed**: the agent can access files outside the rig. Only use it on
@@ -38,6 +37,27 @@ command template, `{rig}` and `{task}` are substituted), `--timeout 600`,
 `--backdate`, `--json`, `--clean`, `--dry-run` (print the command without
 running it). Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
 Output is colored; set `NO_COLOR` or `CANARY_COLOR=never` to disable.
+While the agent runs, a heartbeat prints elapsed time every 30s.
+
+## Using your own agent
+
+Presets are only shortcuts - any agent CLI works:
+
+```bash
+canary "task" --agent 'my-cli run --prompt "{task}"'
+```
+
+The contract for a custom agent command:
+
+- `{task}` and `{rig}` are substituted into the template
+- the command runs with the rig as its working directory
+- stdin is closed; stdout/stderr are captured as the transcript
+- make it non-interactive (headless flag, auto-approve equivalent) or it
+  will block on prompts
+
+Set your default once with the `CANARY_AGENT` environment variable, e.g.
+`setx CANARY_AGENT "my-cli run --prompt '{task}'"` (PowerShell, persistent)
+or `export CANARY_AGENT='...'` in your shell rc.
 
 ## Manual flow
 
