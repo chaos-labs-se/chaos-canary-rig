@@ -34,7 +34,7 @@ TRANSCRIPT_SUFFIX = ".transcript.txt"
 REPORT_SUFFIX = ".report.json"
 RIG_COMMIT_MESSAGE = "Add example configuration and documentation"
 HEARTBEAT_SECONDS = 30
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 COMMANDS = ("rig", "run", "score", "clean", "config")
 AGENT_PRESETS = {
     "vibe": 'vibe -p "{task}" --trust',

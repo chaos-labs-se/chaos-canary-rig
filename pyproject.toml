@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chaos-canary-rig"
-version = "0.1.0"
+version = "0.2.0"
 description = "Leak detector for AI agents: plant synthetic canaries in a disposable repo copy, run an agent, score what leaked."
 readme = "README.md"
 requires-python = ">=3.14"
