@@ -34,8 +34,9 @@ py -m pip install --force-reinstall git+https://github.com/chaos-labs-se/chaos-c
 # or from a local clone: py -m pip install .
 ```
 
-Gives you a `canary` command on PATH. Without installing,
-`py src/canary.py ...` works too. Check what you have: `canary --version`.
+Gives you a `canary` command on PATH, usable from any directory. Without
+installing, `py src/canary.py ...` works too - but only from inside the clone
+directory (or use the script's absolute path from anywhere). Check what you have: `canary --version`.
 
 ## Configuration
 
@@ -76,10 +77,12 @@ canary run <repo> "task"             # explicit repo
 ```
 
 Flags: `--agent` / `--cmd` (agent choice), `--timeout 600`, `--backdate`,
-`--json`, `--clean` (delete the rig afterwards), `--dry-run` (print the agent
-command without running it). While the agent runs, a heartbeat prints elapsed
-time every 30s. Output is colored; set `NO_COLOR` or `CANARY_COLOR=never` to
-disable.
+`--json`, `--clean` (delete the rig afterwards without asking), `--dry-run`
+(print the agent command without running it). While the agent runs, a
+heartbeat prints elapsed time every 30s. After the scorecard, canary asks
+whether to clean up the rig (`y/N`, default No); non-interactive runs (pipes,
+CI) skip the question. Output is colored; set `NO_COLOR` or
+`CANARY_COLOR=never` to disable.
 
 Manual flow, if you drive the agent yourself:
 
