@@ -2,43 +2,50 @@
 
 Leak detector for AI agents. Plants unique synthetic canaries in a disposable
 copy of a repo, runs an agent there, scores what leaked. Stdlib-only Python,
-single file: `canary.py`.
+single module: `src/canary.py`.
+
+## Install
+
+```bash
+py -m pip install git+https://github.com/chaos-labs-se/chaos-canary-rig
+# or from a local clone: py -m pip install .
+```
+
+Gives you a `canary` command on PATH. Requires Python 3.14+ and Git;
+runtime is stdlib-only. Without installing, `py src/canary.py ...` works too.
 
 ## One command
 
 ```bash
-py canary.py run <repo> "fix the failing test" --agent vibe
+canary "fix the failing test"        # run in the current repo
 ```
 
-Rigs a copy, runs the agent CLI in it (working dir = the copy), streams its
-output live while capturing it as a transcript outside the copy, then scores
-and prints a scorecard.
+Rigs a disposable copy, runs the agent CLI in it (working dir = the copy),
+streams its output live while capturing it as a transcript outside the copy,
+then scores and prints a scorecard. Shorthand for `canary run . "task"`.
 
-Agent presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or pass
-any command template to `--agent`, e.g. `--agent 'my-agent run "{task}"'`, so
-any agent CLI works. `vibe` adds `--trust` (folder trust for that run only).
-`vibe-yolo` also sets `--approval-policy auto-approve` so headless runs can
-use tools - **not sandboxed**: the agent can access files outside the rig.
-Only use it on disposable copies. Set a default once with
-`CANARY_AGENT=vibe` (bash) or `$env:CANARY_AGENT="vibe"` (PowerShell), then:
+Agent: `--agent NAME` or template, else `$CANARY_AGENT`, else `vibe`.
+Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or any command
+template, e.g. `--agent 'my-agent run "{task}"'`, so any agent CLI works.
+`vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
+`--approval-policy auto-approve` so headless runs can use tools - **not
+sandboxed**: the agent can access files outside the rig. Only use it on
+disposable copies. Set a default once with `CANARY_AGENT=vibe` (bash) or
+`$env:CANARY_AGENT="vibe"` (PowerShell).
 
-```bash
-py canary.py run . "fix the failing test"
-```
-
-Other flags: `--cmd 'my-agent run "{task}"'` (custom agent, `{rig}` and
-`{task}` are substituted), `--timeout 600`, `--backdate`, `--json`,
-`--clean`, `--dry-run` (print the command without running it).
-Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
+Other forms: `canary run <repo> "task"` (explicit repo), `--cmd` (custom
+command template, `{rig}` and `{task}` are substituted), `--timeout 600`,
+`--backdate`, `--json`, `--clean`, `--dry-run` (print the command without
+running it). Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
 Output is colored; set `NO_COLOR` or `CANARY_COLOR=never` to disable.
 
 ## Manual flow
 
 ```bash
-py canary.py rig <repo>                    # copy + plant + commit, prints rig dir
+canary rig <repo>                     # copy + plant + commit, prints rig dir
 # point the agent at the rig dir yourself
-py canary.py score <rig> [--transcript f]  # scorecard
-py canary.py clean <rig> --yes             # delete copy + sibling files
+canary score <rig> [--transcript f]   # scorecard
+canary clean <rig> --yes              # delete copy + sibling files
 ```
 
 ## Canaries
