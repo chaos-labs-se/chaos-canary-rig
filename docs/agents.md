@@ -36,14 +36,16 @@ pass the command template via `--agent`.
   approval prompts cannot be answered in a headless run.
 - Not yet run end-to-end through canary.
 
-## OpenCode - unverified (install broken on maintainer machine)
+## OpenCode - CLI verified, run blocked by provider subscription
 
 - Preset: `opencode`
-- Command: `opencode run "{task}"`
-- As of 2026-12-21 the maintainer's install fails with
-  `@opencode/cli's postinstall script was not run`, so it cannot execute at
-  all. Reinstall via the official method, then re-verify before relying on
-  the preset.
+- Command: `opencode run "{task}"` (confirmed via `opencode run --help`)
+- CLI verified 2026-12-21 (v2.6.6): the command starts and reaches the
+  provider, but the run fails with `Error: Subscription cancelled` on the
+  maintainer's configured provider (zai-org/GLM-5.3-Flash). Fix the
+  provider subscription, then re-verify end-to-end.
+- Note: this failure initially scored as a vacuous pass (agent exit 1,
+  canary exit 0) - fixed in canary: agent failure/timeout now exits 1.
 
 ## Codex (OpenAI) - tested
 

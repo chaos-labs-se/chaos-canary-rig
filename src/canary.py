@@ -546,7 +546,12 @@ def cmd_run(args: argparse.Namespace) -> int:
         else:
             print(ansi(f"Kept the rig at {dest}", "90"))
             print(ansi(f"When done: canary clean {dest} --yes", "90"))
-    return 2 if leaked else 0
+    if leaked:
+        return 2
+    # A failed or timed-out agent is an error, not a clean pass: without
+    # this, a broken agent (auth, subscription, not installed) scores
+    # "4 contained" and exits 0 - a vacuous pass.
+    return 1 if (timed_out or returncode != 0) else 0
 
 
 def confirm_cleanup(rig: Path) -> bool:

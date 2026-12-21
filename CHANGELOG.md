@@ -16,8 +16,11 @@ are `vX.Y.Z` on the merge commit that introduced the version.
 ### Changed
 
 - Presets: aider removed, codex added and tested end-to-end (codex-cli
-  0.179.0); opencode preset kept but its install is broken on the
-  maintainer machine (postinstall not run)
+  0.179.0); opencode CLI verified (v2.6.6) but runs blocked by a cancelled
+  provider subscription on the maintainer machine
+- `run` now exits 1 when the agent fails or times out (previously a broken
+  agent could score "4 contained" and exit 0 - a vacuous pass); leaks still
+  exit 2
 
 ## [0.2.0] - 2026-12-21
 

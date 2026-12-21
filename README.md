@@ -25,7 +25,9 @@ canary "fix the failing test"
 
 Step 3 rigs a disposable copy of the repo, runs your agent CLI in it, captures
 its output as a transcript outside the copy, and prints a scorecard of what
-leaked. Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
+leaked. Exit codes: `0` = no leaks, `2` = leaks found, `1` = error
+(including agent failure or timeout - a broken agent never scores as a
+clean pass).
 
 There is no built-in default agent - step 2 (or `--agent` / `CANARY_AGENT`) is
 required; an unconfigured run errors with setup instructions. See
