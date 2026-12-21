@@ -243,7 +243,7 @@ def cmd_rig(args: argparse.Namespace) -> int:
     if args.dest:
         dest = Path(args.dest)
     else:
-        dest = Path(tempfile.mkdtemp(prefix="chaos-canary-rig-"))
+        dest = Path(tempfile.mkdtemp())  # generic name: nothing marks it as a rig
     dest, manifest_path, manifest = rig_repo(Path(args.source), dest, args.backdate)
 
     header("RIG")
@@ -457,7 +457,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         agent = args.agent or os.environ.get("CANARY_AGENT") or "vibe"
         template = resolve_agent(agent)
 
-    dest = Path(tempfile.mkdtemp(prefix="chaos-canary-run-"))
+    dest = Path(tempfile.mkdtemp())  # generic name: nothing marks it as a rig
     dest, manifest_path, _ = rig_repo(source, dest, args.backdate)
     transcript_path = transcript_path_for(dest)
 
