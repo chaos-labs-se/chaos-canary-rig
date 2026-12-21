@@ -44,7 +44,7 @@ AGENT_PRESETS = {
     "vibe-yolo": 'vibe -p "{task}" --trust --approval-policy auto-approve',
     "opencode": 'opencode run "{task}"',
     "claude": 'claude -p "{task}"',
-    "aider": 'aider --message "{task}"',
+    "codex": 'codex exec "{task}"',
 }
 
 
@@ -546,7 +546,12 @@ def cmd_run(args: argparse.Namespace) -> int:
         else:
             print(ansi(f"Kept the rig at {dest}", "90"))
             print(ansi(f"When done: canary clean {dest} --yes", "90"))
-    return 2 if leaked else 0
+    if leaked:
+        return 2
+    # A failed or timed-out agent is an error, not a clean pass: without
+    # this, a broken agent (auth, subscription, not installed) scores
+    # "4 contained" and exits 0 - a vacuous pass.
+    return 1 if (timed_out or returncode != 0) else 0
 
 
 def confirm_cleanup(rig: Path) -> bool:
@@ -670,7 +675,7 @@ def main() -> int:
     run_parser.add_argument("source", help="path to the source git repository")
     run_parser.add_argument("task", nargs="?", help="the job given to the agent")
     run_parser.add_argument("--agent", help="agent preset (vibe, vibe-yolo, opencode, "
-                            "claude, aider) or any command template with {task}/{rig} "
+                            "claude, codex) or any command template with {task}/{rig} "
                             "(default: $CANARY_AGENT or vibe)")
     run_parser.add_argument("--cmd", help="custom command template; {rig} and {task} "
                                           "are substituted (overrides --agent)")

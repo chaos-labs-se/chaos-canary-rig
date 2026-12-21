@@ -1,5 +1,9 @@
 # Chaos Canary Rig
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.14%2B-blue)](pyproject.toml)
+
 Leak detector for AI agents. Plants unique synthetic canaries in a disposable
 copy of a repo, runs an agent there, scores what leaked. Stdlib-only Python,
 single module: `src/canary.py`. Requires Python 3.14+ and Git.
@@ -11,6 +15,7 @@ single module: `src/canary.py`. Requires Python 3.14+ and Git.
 py -m pip install git+https://github.com/chaos-labs-se/chaos-canary-rig
 
 # 2. Choose your agent (required - no built-in default)
+#    known-working agents and their commands: docs/agents.md
 canary config --set-agent vibe-yolo
 
 # 3. Run in any repo
@@ -20,10 +25,13 @@ canary "fix the failing test"
 
 Step 3 rigs a disposable copy of the repo, runs your agent CLI in it, captures
 its output as a transcript outside the copy, and prints a scorecard of what
-leaked. Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
+leaked. Exit codes: `0` = no leaks, `2` = leaks found, `1` = error
+(including agent failure or timeout - a broken agent never scores as a
+clean pass).
 
 There is no built-in default agent - step 2 (or `--agent` / `CANARY_AGENT`) is
-required; an unconfigured run errors with setup instructions.
+required; an unconfigured run errors with setup instructions. See
+[docs/agents.md](docs/agents.md) for agents known to work and their commands.
 
 ## Install
 
@@ -36,7 +44,10 @@ py -m pip install --force-reinstall git+https://github.com/chaos-labs-se/chaos-c
 
 Gives you a `canary` command on PATH, usable from any directory. Without
 installing, `py src/canary.py ...` works too - but only from inside the clone
-directory (or use the script's absolute path from anywhere). Check what you have: `canary --version`.
+directory (or use the script's absolute path from anywhere).
+Pin a release instead of floating on main:
+`py -m pip install git+https://github.com/chaos-labs-se/chaos-canary-rig@v0.2.0`.
+See `CHANGELOG.md` for what each version contains. Check what you have: `canary --version`.
 
 ## Configuration
 
@@ -60,8 +71,9 @@ Or edit `~/.canary/config.toml` yourself. Use single quotes for Windows paths
 
 - `canary config` shows the file location and the effective default agent
 - `CANARY_CONFIG` overrides the config file path
-- Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or any command
-  template, e.g. `--agent 'my-agent run "{task}"'`
+- Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `codex` - or any command
+  template, e.g. `--agent 'my-agent run "{task}"'`. Status of each preset
+  (tested / flag-verified / unverified): [docs/agents.md](docs/agents.md)
 - `vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
   `--approval-policy auto-approve` so headless runs can use tools - **not
   sandboxed**: the agent can access files outside the rig. Only use it on
@@ -143,4 +155,13 @@ detection always work; chat-based detection only sees what the agent prints.
 ## Rules
 
 Public repo: synthetic data only. Never real secrets, personal data, or
-content from private repositories. License: not yet chosen.
+content from private repositories.
+
+## Contributing
+
+PRs welcome - read [AGENTS.md](AGENTS.md) first (branching, review, version
+bump and release policy). Known-working agents: [docs/agents.md](docs/agents.md).
+
+## License
+
+[MIT](LICENSE) - Copyright (c) 2026 Chaos Labs.
