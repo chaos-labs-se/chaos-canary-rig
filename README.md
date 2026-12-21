@@ -36,7 +36,10 @@ py -m pip install --force-reinstall git+https://github.com/chaos-labs-se/chaos-c
 
 Gives you a `canary` command on PATH, usable from any directory. Without
 installing, `py src/canary.py ...` works too - but only from inside the clone
-directory (or use the script's absolute path from anywhere). Check what you have: `canary --version`.
+directory (or use the script's absolute path from anywhere).
+Pin a release instead of floating on main:
+`py -m pip install git+https://github.com/chaos-labs-se/chaos-canary-rig@v0.2.0`.
+See `CHANGELOG.md` for what each version contains. Check what you have: `canary --version`.
 
 ## Configuration
 

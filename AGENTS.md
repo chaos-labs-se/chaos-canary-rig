@@ -19,3 +19,7 @@ commands, installable via `pyproject.toml` as the `canary` command.
   - patch (0.1.x): fixes, docs, small tweaks
   - minor (0.x.0): new features, commands, flags
   - major (1.0.0): breaking changes (removed defaults, changed exit codes)
+- **Releases:** a version-bump PR also adds a `CHANGELOG.md` entry. After
+  the PR merges, tag the merge commit `vX.Y.Z` (annotated, with the
+  changelog notes) and push the tag. A GitHub release with the same notes
+  is optional.
