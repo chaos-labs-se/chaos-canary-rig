@@ -34,8 +34,9 @@ py -m pip install --force-reinstall git+https://github.com/chaos-labs-se/chaos-c
 # or from a local clone: py -m pip install .
 ```
 
-Gives you a `canary` command on PATH. Without installing,
-`py src/canary.py ...` works too. Check what you have: `canary --version`.
+Gives you a `canary` command on PATH, usable from any directory. Without
+installing, `py src/canary.py ...` works too - but only from inside the clone
+directory (or use the script's absolute path from anywhere). Check what you have: `canary --version`.
 
 ## Configuration
 
