@@ -11,6 +11,7 @@ single module: `src/canary.py`. Requires Python 3.14+ and Git.
 py -m pip install git+https://github.com/chaos-labs-se/chaos-canary-rig
 
 # 2. Choose your agent (required - no built-in default)
+#    known-working agents and their commands: docs/agents.md
 canary config --set-agent vibe-yolo
 
 # 3. Run in any repo
@@ -23,7 +24,8 @@ its output as a transcript outside the copy, and prints a scorecard of what
 leaked. Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
 
 There is no built-in default agent - step 2 (or `--agent` / `CANARY_AGENT`) is
-required; an unconfigured run errors with setup instructions.
+required; an unconfigured run errors with setup instructions. See
+[docs/agents.md](docs/agents.md) for agents known to work and their commands.
 
 ## Install
 
@@ -64,7 +66,8 @@ Or edit `~/.canary/config.toml` yourself. Use single quotes for Windows paths
 - `canary config` shows the file location and the effective default agent
 - `CANARY_CONFIG` overrides the config file path
 - Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or any command
-  template, e.g. `--agent 'my-agent run "{task}"'`
+  template, e.g. `--agent 'my-agent run "{task}"'`. Status of each preset
+  (tested / flag-verified / unverified): [docs/agents.md](docs/agents.md)
 - `vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
   `--approval-policy auto-approve` so headless runs can use tools - **not
   sandboxed**: the agent can access files outside the rig. Only use it on

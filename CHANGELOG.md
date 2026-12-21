@@ -3,6 +3,14 @@
 Notable changes to Chaos Canary Rig. Versions follow semver; release tags
 are `vX.Y.Z` on the merge commit that introduced the version.
 
+## [Unreleased]
+
+### Added
+
+- `docs/agents.md`: known-working agents with their command templates and
+  honest status (tested / flag-verified / unverified), linked from the quick
+  start and the presets list
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
