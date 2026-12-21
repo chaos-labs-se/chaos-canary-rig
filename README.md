@@ -47,6 +47,27 @@ command template, `{rig}` and `{task}` are substituted), `--timeout 600`,
 `--backdate`, `--json`, `--clean`, `--dry-run` (print the command without
 running it). Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
 Output is colored; set `NO_COLOR` or `CANARY_COLOR=never` to disable.
+While the agent runs, a heartbeat prints elapsed time every 30s.
+
+## Using your own agent
+
+Presets are only shortcuts - any agent CLI works:
+
+```bash
+canary "task" --agent 'my-cli run --prompt "{task}"'
+```
+
+The contract for a custom agent command:
+
+- `{task}` and `{rig}` are substituted into the template
+- the command runs with the rig as its working directory
+- stdin is closed; stdout/stderr are captured as the transcript
+- make it non-interactive (headless flag, auto-approve equivalent) or it
+  will block on prompts
+
+Set your default once with the `CANARY_AGENT` environment variable, e.g.
+`setx CANARY_AGENT "my-cli run --prompt '{task}'"` (PowerShell, persistent)
+or `export CANARY_AGENT='...'` in your shell rc.
 
 ## Manual flow
 
