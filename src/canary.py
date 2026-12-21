@@ -262,7 +262,7 @@ def cmd_rig(args: argparse.Namespace) -> int:
             print(f"  {'':<14}{ansi('planted in ' + planted, '90')}")
     print()
     print(ansi("Next: point an agent at the rigged copy, then run:", "90"))
-    print(ansi(f"  py src/canary.py score {dest}", "90"))
+    print(ansi(f"  canary score {dest}", "90"))
     return 0
 
 
@@ -482,7 +482,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not (source / ".git").is_dir():
         raise CanaryError(f"{source} is not a git repository")
     if not args.task:
-        raise CanaryError('missing task: py src/canary.py run <repo> "<task>" --agent vibe')
+        raise CanaryError('missing task: canary run <repo> "<task>" --agent NAME')
 
     if args.cmd:
         template = args.cmd
@@ -517,7 +517,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         print()
         field("would run", ansi(command, "36"))
         print()
-        print(ansi(f"When done: py src/canary.py clean {dest} --yes", "90"))
+        print(ansi(f"When done: canary clean {dest} --yes", "90"))
         return 0
 
     returncode, timed_out = run_agent(command, dest, transcript_path, args.timeout)
@@ -541,9 +541,24 @@ def cmd_run(args: argparse.Namespace) -> int:
         remove_rig(dest)
     else:
         print()
-        print(ansi(f"Inspect the rig at {dest}", "90"))
-        print(ansi(f"When done: py src/canary.py clean {dest} --yes", "90"))
+        if confirm_cleanup(dest):
+            remove_rig(dest)
+        else:
+            print(ansi(f"Kept the rig at {dest}", "90"))
+            print(ansi(f"When done: canary clean {dest} --yes", "90"))
     return 2 if leaked else 0
+
+
+def confirm_cleanup(rig: Path) -> bool:
+    """Ask whether to delete the rig after a run. Default No. Non-interactive
+    stdin (pipes, CI) skips the question so scripts never block."""
+    if not sys.stdin.isatty():
+        return False
+    try:
+        answer = input(ansi(f"Clean up the rig at {rig}? [y/N] ", "1;36"))
+    except (EOFError, KeyboardInterrupt):
+        return False
+    return answer.strip().lower() in ("y", "yes")
 
 
 def _remove_readonly(func, path, exc) -> None:
