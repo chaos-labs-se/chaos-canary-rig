@@ -15,7 +15,9 @@ are `vX.Y.Z` on the merge commit that introduced the version.
 
 ### Changed
 
-- Presets: aider removed, codex added (covering the most common tooling)
+- Presets: aider removed, codex added and tested end-to-end (codex-cli
+  0.179.0); opencode preset kept but its install is broken on the
+  maintainer machine (postinstall not run)
 
 ## [0.2.0] - 2026-12-21
 

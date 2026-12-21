@@ -36,19 +36,27 @@ pass the command template via `--agent`.
   approval prompts cannot be answered in a headless run.
 - Not yet run end-to-end through canary.
 
-## OpenCode - unverified
+## OpenCode - unverified (install broken on maintainer machine)
 
 - Preset: `opencode`
 - Command: `opencode run "{task}"`
-- Not installed on the maintainer's machine; verify the headless invocation
-  and permission behavior for your version before relying on the preset.
+- As of 2026-12-21 the maintainer's install fails with
+  `@opencode/cli's postinstall script was not run`, so it cannot execute at
+  all. Reinstall via the official method, then re-verify before relying on
+  the preset.
 
-## Codex (OpenAI) - unverified
+## Codex (OpenAI) - tested
 
 - Preset: `codex`
-- Command: `codex exec "{task}"` (`codex exec` is the CLI's non-interactive mode)
-- Not installed on the maintainer's machine; verify the exec invocation and
-  the sandbox/approval flags for your version before relying on the preset.
+- Command: `codex exec "{task}"` (confirmed non-interactive mode)
+- Tested 2026-12-21 with codex-cli 0.179.0: real run through canary,
+  authenticated, replied, exit 0, scorecard correct.
+- Notes: `codex exec` reads additional input from stdin - canary closes
+  stdin, which is exactly what it needs to start the turn. Defaults are
+  `sandbox: read-only` and `approval: on-request`, so headless tool calls
+  needing approval are rejected. Opt-in for tool-using tasks:
+  `--config 'approval_policy="never"'` (dangerous - not in the preset).
+  Sandbox modes via `-s/--sandbox`.
 
 ## Your own agent
 
