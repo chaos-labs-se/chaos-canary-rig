@@ -9,6 +9,7 @@ description = "Leak detector for AI agents: plant synthetic canaries in a dispos
 readme = "README.md"
 requires-python = ">=3.14"
 authors = [{ name = "Chaos Labs" }]
+license = { text = "MIT" }
 
 [project.scripts]
 canary = "canary:main"

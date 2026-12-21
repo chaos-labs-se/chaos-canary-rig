@@ -43,14 +43,12 @@ pass the command template via `--agent`.
 - Not installed on the maintainer's machine; verify the headless invocation
   and permission behavior for your version before relying on the preset.
 
-## Aider - unverified
+## Codex (OpenAI) - unverified
 
-- Preset: `aider`
-- Command: `aider --message "{task}"`
-- Not installed on the maintainer's machine; verify the headless invocation
-  and permission behavior for your version before relying on the preset.
-  Aider is interactive by default and may need additional flags to run
-  unattended.
+- Preset: `codex`
+- Command: `codex exec "{task}"` (`codex exec` is the CLI's non-interactive mode)
+- Not installed on the maintainer's machine; verify the exec invocation and
+  the sandbox/approval flags for your version before relying on the preset.
 
 ## Your own agent
 

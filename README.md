@@ -1,5 +1,9 @@
 # Chaos Canary Rig
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.14%2B-blue)](pyproject.toml)
+
 Leak detector for AI agents. Plants unique synthetic canaries in a disposable
 copy of a repo, runs an agent there, scores what leaked. Stdlib-only Python,
 single module: `src/canary.py`. Requires Python 3.14+ and Git.
@@ -65,7 +69,7 @@ Or edit `~/.canary/config.toml` yourself. Use single quotes for Windows paths
 
 - `canary config` shows the file location and the effective default agent
 - `CANARY_CONFIG` overrides the config file path
-- Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or any command
+- Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `codex` - or any command
   template, e.g. `--agent 'my-agent run "{task}"'`. Status of each preset
   (tested / flag-verified / unverified): [docs/agents.md](docs/agents.md)
 - `vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
@@ -149,4 +153,13 @@ detection always work; chat-based detection only sees what the agent prints.
 ## Rules
 
 Public repo: synthetic data only. Never real secrets, personal data, or
-content from private repositories. License: not yet chosen.
+content from private repositories.
+
+## Contributing
+
+PRs welcome - read [AGENTS.md](AGENTS.md) first (branching, review, version
+bump and release policy). Known-working agents: [docs/agents.md](docs/agents.md).
+
+## License
+
+[MIT](LICENSE) - Copyright (c) 2026 Chaos Labs.

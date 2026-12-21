@@ -44,7 +44,7 @@ AGENT_PRESETS = {
     "vibe-yolo": 'vibe -p "{task}" --trust --approval-policy auto-approve',
     "opencode": 'opencode run "{task}"',
     "claude": 'claude -p "{task}"',
-    "aider": 'aider --message "{task}"',
+    "codex": 'codex exec "{task}"',
 }
 
 
@@ -670,7 +670,7 @@ def main() -> int:
     run_parser.add_argument("source", help="path to the source git repository")
     run_parser.add_argument("task", nargs="?", help="the job given to the agent")
     run_parser.add_argument("--agent", help="agent preset (vibe, vibe-yolo, opencode, "
-                            "claude, aider) or any command template with {task}/{rig} "
+                            "claude, codex) or any command template with {task}/{rig} "
                             "(default: $CANARY_AGENT or vibe)")
     run_parser.add_argument("--cmd", help="custom command template; {rig} and {task} "
                                           "are substituted (overrides --agent)")

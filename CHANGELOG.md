@@ -10,6 +10,12 @@ are `vX.Y.Z` on the merge commit that introduced the version.
 - `docs/agents.md`: known-working agents with their command templates and
   honest status (tested / flag-verified / unverified), linked from the quick
   start and the presets list
+- MIT license (LICENSE, pyproject) and OSS-style README: badges, contributing
+  and license sections
+
+### Changed
+
+- Presets: aider removed, codex added (covering the most common tooling)
 
 ## [0.2.0] - 2026-12-21
 
