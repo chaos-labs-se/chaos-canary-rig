@@ -20,18 +20,22 @@ runtime is stdlib-only. Without installing, `py src/canary.py ...` works too.
 canary "fix the failing test"        # run in the current repo
 ```
 
+Requires an agent to be configured first (see below) - there is no built-in
+default; every user picks their own.
+
 Rigs a disposable copy, runs the agent CLI in it (working dir = the copy),
 streams its output live while capturing it as a transcript outside the copy,
 then scores and prints a scorecard. Shorthand for `canary run . "task"`.
 
 Agent: `--agent NAME` or template, else `$CANARY_AGENT`, else `agent` in
-`~/.canary/config.toml`, else `vibe`.
+`~/.canary/config.toml`. With none of these set, `run` errors with setup
+instructions.
 Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or any command
 template, e.g. `--agent 'my-agent run "{task}"'`, so any agent CLI works.
 `vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
 `--approval-policy auto-approve` so headless runs can use tools - **not
 sandboxed**: the agent can access files outside the rig. Only use it on
-disposable copies. Set a default with one command:
+disposable copies. Set your agent with one command (required before first run):
 
 ```bash
 canary config --set-agent vibe-yolo    # creates ~/.canary/config.toml
@@ -65,9 +69,8 @@ The contract for a custom agent command:
 - make it non-interactive (headless flag, auto-approve equivalent) or it
   will block on prompts
 
-Set your default once with the `CANARY_AGENT` environment variable, e.g.
-`setx CANARY_AGENT "my-cli run --prompt '{task}'"` (PowerShell, persistent)
-or `export CANARY_AGENT='...'` in your shell rc.
+Set it as your default with `canary config --set-agent 'my-cli run --prompt "{task}"'`
+or the `CANARY_AGENT` environment variable.
 
 ## Manual flow
 
