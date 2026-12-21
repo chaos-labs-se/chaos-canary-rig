@@ -13,6 +13,8 @@ are `vX.Y.Z` on the merge commit that introduced the version.
 - MIT license (LICENSE, pyproject) and OSS-style README: badges, contributing
   and license sections
 - Presets: codex added (`codex exec`), opencode added (`opencode run`)
+- Automatic release tagging: GitHub Actions tags `vX.Y.Z` on main when the
+  version in `pyproject.toml` changes (`.github/workflows/release.yml`)
 
 ### Changed
 

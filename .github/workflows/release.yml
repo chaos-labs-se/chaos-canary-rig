@@ -1,0 +1,38 @@
+name: Release tag
+
+# Tags vX.Y.Z automatically when the version in pyproject.toml changes on
+# main. Changelog [Unreleased] edits alone do not trigger a tag - a release
+# is a version bump, and the changelog entry rides along in the same PR.
+on:
+  push:
+    branches: [main]
+    paths:
+      - pyproject.toml
+  workflow_dispatch:  # manual re-run, e.g. after fixing a failed tag
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # need history and existing tags
+
+      - name: Tag the version if not already tagged
+        run: |
+          set -e
+          VERSION=$(grep -m1 '^version' pyproject.toml | sed 's/.*"\(.*\)".*/\1/')
+          TAG="v$VERSION"
+          echo "Version: $VERSION, tag: $TAG"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG already exists - nothing to do"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG" HEAD
+          git push origin "$TAG"
+          echo "Pushed tag $TAG"
