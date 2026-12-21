@@ -17,6 +17,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import secrets
 import shutil
 import stat
@@ -568,7 +569,40 @@ def cmd_clean(args: argparse.Namespace) -> int:
     return 0
 
 
+def toml_string(value: str) -> str:
+    """Quote a TOML string. Prefer literal strings (single quotes) so
+    Windows backslashes stay literal; fall back to escaped basic strings."""
+    if "'" not in value and "\n" not in value:
+        return f"'{value}'"
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def set_config_agent(value: str) -> int:
+    """Create or update the agent line in the config file."""
+    resolve_agent(value)  # validate: preset name or {task}/{rig} template
+    path = config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = f"agent = {toml_string(value)}"
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"(?m)^\s*agent\s*=", text):
+            # Lambda replacement: the line is inserted literally, so
+            # backslashes in Windows paths are not treated as regex escapes.
+            text = re.sub(r"(?m)^\s*agent\s*=.*$", lambda _: line, text, count=1)
+        else:
+            text = text.rstrip("\n") + "\n" + line + "\n"
+        path.write_text(text, encoding="utf-8")
+    else:
+        path.write_text(line + "\n", encoding="utf-8")
+    print(ansi(f"Wrote {path}", "32"))
+    print(f"  {line}")
+    return 0
+
+
 def cmd_config(args: argparse.Namespace) -> int:
+    if args.set_agent:
+        return set_config_agent(args.set_agent)
     path = config_path()
     header("CONFIG")
     field("file", str(path))
@@ -577,7 +611,7 @@ def cmd_config(args: argparse.Namespace) -> int:
         field("agent", config.get("agent", "(not set)"))
     else:
         print(ansi("  (no config file yet)", "90"))
-        print(ansi('  create it with: agent = "vibe-yolo"', "90"))
+        print(ansi('  create it with: canary config --set-agent vibe-yolo', "90"))
     env_agent = os.environ.get("CANARY_AGENT")
     file_agent = load_config().get("agent")
     if env_agent:
@@ -641,7 +675,9 @@ def main() -> int:
     clean_parser.add_argument("--yes", action="store_true", help="confirm deletion")
     clean_parser.set_defaults(func=cmd_clean)
 
-    config_parser = sub.add_parser("config", help="show config file and effective default agent")
+    config_parser = sub.add_parser("config", help="show or set the config file and default agent")
+    config_parser.add_argument("--set-agent", metavar="NAME",
+                               help="write agent to the config file (preset name or template)")
     config_parser.set_defaults(func=cmd_config)
 
     args = parser.parse_args(argv)
