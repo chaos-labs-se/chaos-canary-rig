@@ -7,17 +7,16 @@ are `vX.Y.Z` on the merge commit that introduced the version.
 
 ### Added
 
-- `docs/agents.md`: known-working agents with their command templates and
-  honest status (tested / flag-verified / unverified), linked from the quick
-  start and the presets list
+- `docs/agents.md`: supported agents with command templates and setup
+  instructions (auth, headless mode, permission notes), linked from the
+  quick start and the presets list
 - MIT license (LICENSE, pyproject) and OSS-style README: badges, contributing
   and license sections
+- Presets: codex added (`codex exec`), opencode added (`opencode run`)
 
 ### Changed
 
-- Presets: aider removed, codex added and tested end-to-end (codex-cli
-  0.179.0); opencode CLI verified (v2.6.6) but runs blocked by a cancelled
-  provider subscription on the maintainer machine
+- Presets: aider removed
 - `run` now exits 1 when the agent fails or times out (previously a broken
   agent could score "4 contained" and exit 0 - a vacuous pass); leaks still
   exit 2

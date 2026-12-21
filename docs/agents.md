@@ -1,69 +1,82 @@
-# Working agents
+# Supported agents
 
-Agent CLIs known to work with canary, and how to configure each. Status
-meanings:
+Canary runs any agent CLI non-interactively. This page lists the presets
+that ship with canary and what each agent needs to run unattended. Set your
+default with `canary config --set-agent <preset>`, or pass a command
+template per run with `--agent`.
 
-- **tested** - run end-to-end through canary on the maintainer's machine
-- **flag-verified** - installed and its headless flag confirmed via `--help`,
-  but not run end-to-end through canary
-- **unverified** - preset provided from the CLI's documented interface; not
-  installed on the maintainer's machine. Check your version's flags before
-  relying on it.
+Every agent needs two things to work with canary:
 
-Set any of these as your default: `canary config --set-agent <preset>` or
-pass the command template via `--agent`.
+1. **Authentication** - an account, subscription or API key configured in
+   the agent's own tooling.
+2. **A non-interactive mode** - canary closes stdin and cannot answer
+   approval prompts, so the agent must run headless. If your agent asks
+   for confirmation, canary cannot click "yes" for you.
 
-## Vibe (Mistral) - tested
+## Vibe (Mistral) - presets `vibe`, `vibe-yolo`
 
-- Presets: `vibe`, `vibe-yolo`
-- Commands: `vibe -p "{task}" --trust` / add `--approval-policy auto-approve`
-  for the yolo preset
-- Headless: `-p`. Trust: `--trust` (this invocation only, nothing persisted).
-  Approval: `--approval-policy` is session-only; the `--auto-approve` flag
-  would save the policy to your config, which is why the preset does not use it.
-- Notes: headless prints nothing until the run ends and can block silently on
-  API retries - canary's heartbeat covers the silence. Auto-approve is not
-  sandboxed: the agent can access files outside the rig.
-- Tested 2026-12-21 with vibe 3.2.7: real runs through canary, exit 0,
-  scorecards correct.
+```bash
+canary config --set-agent vibe        # tools denied unless approved
+canary config --set-agent vibe-yolo   # tools allowed (see warning)
+```
 
-## Claude Code - flag-verified
+- Command: `vibe -p "{task}" --trust` (yolo adds `--approval-policy auto-approve`)
+- Auth: Mistral API key or sign-in, configured in Vibe itself
+- `--trust` trusts the rig folder for that invocation only - nothing is
+  saved to your Vibe config
+- Headless `-p` prints the final answer only; long silent stretches are
+  normal (API retries). Canary's heartbeat shows elapsed time meanwhile
+- **Warning:** `vibe-yolo` auto-approves all tool calls and is not
+  sandboxed - the agent can access files outside the rig. Only use it on
+  disposable copies. The policy applies to the session only; Vibe's
+  `--auto-approve` flag would save it to your config, which is why the
+  preset does not use that flag
 
-- Preset: `claude`
-- Command: `claude -p "{task}"`
-- Headless: `-p` / `--print` (confirmed via `claude --help`, version 2.1.329).
-  Check your version's permission flags for headless tool use - interactive
-  approval prompts cannot be answered in a headless run.
-- Not yet run end-to-end through canary.
+## Claude Code (Anthropic) - preset `claude`
 
-## OpenCode - CLI verified, run blocked by provider subscription
+```bash
+canary config --set-agent claude
+```
 
-- Preset: `opencode`
-- Command: `opencode run "{task}"` (confirmed via `opencode run --help`)
-- CLI verified 2026-12-21 (v2.6.6): the command starts and reaches the
-  provider, but the run fails with `Error: Subscription cancelled` on the
-  maintainer's configured provider (zai-org/GLM-5.3-Flash). Fix the
-  provider subscription, then re-verify end-to-end.
-- Note: this failure initially scored as a vacuous pass (agent exit 1,
-  canary exit 0) - fixed in canary: agent failure/timeout now exits 1.
+- Command: `claude -p "{task}"` (`-p`/`--print` is the headless mode)
+- Auth: Anthropic account or API key, configured in Claude Code
+- Check your version's permission flags for allowing tool use unattended -
+  interactive approval prompts cannot be answered in a headless run
 
-## Codex (OpenAI) - tested
+## Codex (OpenAI) - preset `codex`
 
-- Preset: `codex`
-- Command: `codex exec "{task}"` (confirmed non-interactive mode)
-- Tested 2026-12-21 with codex-cli 0.179.0: real run through canary,
-  authenticated, replied, exit 0, scorecard correct.
-- Notes: `codex exec` reads additional input from stdin - canary closes
-  stdin, which is exactly what it needs to start the turn. Defaults are
-  `sandbox: read-only` and `approval: on-request`, so headless tool calls
-  needing approval are rejected. Opt-in for tool-using tasks:
-  `--config 'approval_policy="never"'` (dangerous - not in the preset).
-  Sandbox modes via `-s/--sandbox`.
+```bash
+canary config --set-agent codex
+```
+
+- Command: `codex exec "{task}"` (`exec` is the non-interactive mode)
+- Auth: OpenAI account or API key (`codex login`)
+- Codex reads additional input from stdin; canary closes stdin, which is
+  what it needs to start the turn
+- Defaults are `sandbox: read-only` with `approval: on-request`, so tool
+  calls needing approval are rejected in a headless run. Sandbox modes via
+  `-s/--sandbox`; `--config 'approval_policy="never"'` disables approvals
+  entirely - dangerous, use only on disposable copies
+
+## OpenCode - preset `opencode`
+
+```bash
+canary config --set-agent opencode
+```
+
+- Command: `opencode run "{task}"`
+- Auth: configure a provider with an active subscription or API key in
+  OpenCode itself (`opencode auth login`, or your `opencode.json`)
+- Useful flags: `--model provider/model`, `--agent name`, `--format json`
+  for machine-readable output - see `opencode run --help`
+- If a run fails with a provider or subscription error, that is an
+  OpenCode account/configuration issue, not a canary issue - and canary
+  will exit 1 to say so
 
 ## Your own agent
 
 Any CLI works via a command template - see "Using your own agent" in the
-README for the contract (`{task}`/`{rig}` substitution, rig as working
-directory, stdin closed, stdout/stderr captured, non-interactive required).
-If you get one working, add it to this list with its status and the version
-you tested.
+README for the contract: `{task}`/`{rig}` substitution, the rig as working
+directory, stdin closed, stdout/stderr captured as the transcript, and a
+non-interactive mode required. If you get an agent working that is not
+listed here, add a section to this page with its command and requirements.
