@@ -25,13 +25,11 @@ streams its output live while capturing it as a transcript outside the copy,
 then scores and prints a scorecard. Shorthand for `canary run . "task"`.
 
 Agent: `--agent NAME` or template, else `$CANARY_AGENT`, else `vibe`.
-Presets: `vibe`, `vibe-yolo`, `vibe-stream`, `opencode`, `claude`, `aider`.
+Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider`.
 `vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
 `--approval-policy auto-approve` so headless runs can use tools - **not
 sandboxed**: the agent can access files outside the rig. Only use it on
-disposable copies. `vibe-stream` captures vibe's raw JSONL event stream
-(messages, reasoning, tool calls) as the transcript: richer leak detection,
-noisy console. Set a default once with `CANARY_AGENT=vibe` (bash) or
+disposable copies. Set a default once with `CANARY_AGENT=vibe` (bash) or
 `$env:CANARY_AGENT="vibe"` (PowerShell).
 
 Other forms: `canary run <repo> "task"` (explicit repo), `--cmd` (custom

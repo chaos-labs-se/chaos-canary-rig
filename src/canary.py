@@ -40,9 +40,6 @@ AGENT_PRESETS = {
     # auto-approve its tool calls are denied. NOT sandboxed: the agent can
     # access files outside the rig. Only use on disposable copies.
     "vibe-yolo": 'vibe -p "{task}" --trust --approval-policy auto-approve',
-    # Opt-in: vibe's raw JSONL event stream (messages, reasoning, tool calls)
-    # as the transcript. Richer leak detection, noisy console output.
-    "vibe-stream": 'vibe -p "{task}" --trust --output streaming',
     "opencode": 'opencode run "{task}"',
     "claude": 'claude -p "{task}"',
     "aider": 'aider --message "{task}"',
