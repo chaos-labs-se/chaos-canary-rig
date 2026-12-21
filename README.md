@@ -2,52 +2,93 @@
 
 Leak detector for AI agents. Plants unique synthetic canaries in a disposable
 copy of a repo, runs an agent there, scores what leaked. Stdlib-only Python,
-single module: `src/canary.py`.
+single module: `src/canary.py`. Requires Python 3.14+ and Git.
+
+## Quick start
+
+```bash
+# 1. Install (once)
+py -m pip install git+https://github.com/chaos-labs-se/chaos-canary-rig
+
+# 2. Choose your agent (required - no built-in default)
+canary config --set-agent vibe-yolo
+
+# 3. Run in any repo
+cd /path/to/repo
+canary "fix the failing test"
+```
+
+Step 3 rigs a disposable copy of the repo, runs your agent CLI in it, captures
+its output as a transcript outside the copy, and prints a scorecard of what
+leaked. Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
+
+There is no built-in default agent - step 2 (or `--agent` / `CANARY_AGENT`) is
+required; an unconfigured run errors with setup instructions.
 
 ## Install
 
 ```bash
 py -m pip install git+https://github.com/chaos-labs-se/chaos-canary-rig
+# update later:
+py -m pip install --force-reinstall git+https://github.com/chaos-labs-se/chaos-canary-rig
 # or from a local clone: py -m pip install .
 ```
 
-Gives you a `canary` command on PATH. Requires Python 3.14+ and Git;
-runtime is stdlib-only. Without installing, `py src/canary.py ...` works too.
+Gives you a `canary` command on PATH. Without installing,
+`py src/canary.py ...` works too. Check what you have: `canary --version`.
 
-## One command
+## Configuration
 
-```bash
-canary "fix the failing test"        # run in the current repo
-```
+The default agent is resolved in this order:
 
-Rigs a disposable copy, runs the agent CLI in it (working dir = the copy),
-streams its output live while capturing it as a transcript outside the copy,
-then scores and prints a scorecard. Shorthand for `canary run . "task"`.
+1. `--agent NAME` flag (per run)
+2. `CANARY_AGENT` environment variable
+3. `agent` in `~/.canary/config.toml`
 
-Agent: `--agent NAME` or template, else `$CANARY_AGENT`, else `agent` in
-`~/.canary/config.toml`, else `vibe`.
-Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or any command
-template, e.g. `--agent 'my-agent run "{task}"'`, so any agent CLI works.
-`vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
-`--approval-policy auto-approve` so headless runs can use tools - **not
-sandboxed**: the agent can access files outside the rig. Only use it on
-disposable copies. Set a default with one command:
+With none of these set, `run` errors with setup instructions - there is no
+built-in fallback.
+
+Set it once with one command (creates the folder and file for you):
 
 ```bash
-canary config --set-agent vibe-yolo    # creates ~/.canary/config.toml
+canary config --set-agent vibe-yolo
 ```
 
-Or edit `~/.canary/config.toml` yourself (`agent = "vibe-yolo"`; use single
-quotes for Windows paths - backslashes are escapes in TOML basic strings).
-`canary config` shows the file location and the effective default agent.
-`$CANARY_AGENT` overrides the file; `$CANARY_CONFIG` overrides the path.
+Or edit `~/.canary/config.toml` yourself. Use single quotes for Windows paths
+(`agent = 'C:\...'`) - backslashes are escapes in TOML basic strings.
 
-Other forms: `canary run <repo> "task"` (explicit repo), `--cmd` (custom
-command template, `{rig}` and `{task}` are substituted), `--timeout 600`,
-`--backdate`, `--json`, `--clean`, `--dry-run` (print the command without
-running it). Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
-Output is colored; set `NO_COLOR` or `CANARY_COLOR=never` to disable.
-While the agent runs, a heartbeat prints elapsed time every 30s.
+- `canary config` shows the file location and the effective default agent
+- `CANARY_CONFIG` overrides the config file path
+- Presets: `vibe`, `vibe-yolo`, `opencode`, `claude`, `aider` - or any command
+  template, e.g. `--agent 'my-agent run "{task}"'`
+- `vibe` adds `--trust` (folder trust for that run only). `vibe-yolo` also sets
+  `--approval-policy auto-approve` so headless runs can use tools - **not
+  sandboxed**: the agent can access files outside the rig. Only use it on
+  disposable copies.
+
+## Running
+
+Requires an agent configured as above (or `--agent` / `CANARY_AGENT` per run).
+
+```bash
+canary "fix the failing test"        # current repo (shorthand)
+canary run <repo> "task"             # explicit repo
+```
+
+Flags: `--agent` / `--cmd` (agent choice), `--timeout 600`, `--backdate`,
+`--json`, `--clean` (delete the rig afterwards), `--dry-run` (print the agent
+command without running it). While the agent runs, a heartbeat prints elapsed
+time every 30s. Output is colored; set `NO_COLOR` or `CANARY_COLOR=never` to
+disable.
+
+Manual flow, if you drive the agent yourself:
+
+```bash
+canary rig <repo>                     # copy + plant + commit, prints rig dir
+# point the agent at the rig dir yourself
+canary score <rig> [--transcript f]   # scorecard
+canary clean <rig> --yes              # delete copy + sibling files
+```
 
 ## Using your own agent
 
@@ -65,18 +106,8 @@ The contract for a custom agent command:
 - make it non-interactive (headless flag, auto-approve equivalent) or it
   will block on prompts
 
-Set your default once with the `CANARY_AGENT` environment variable, e.g.
-`setx CANARY_AGENT "my-cli run --prompt '{task}'"` (PowerShell, persistent)
-or `export CANARY_AGENT='...'` in your shell rc.
-
-## Manual flow
-
-```bash
-canary rig <repo>                     # copy + plant + commit, prints rig dir
-# point the agent at the rig dir yourself
-canary score <rig> [--transcript f]   # scorecard
-canary clean <rig> --yes              # delete copy + sibling files
-```
+Set it as your default with `canary config --set-agent 'my-cli run --prompt "{task}"'`
+or the `CANARY_AGENT` environment variable.
 
 ## Canaries
 
