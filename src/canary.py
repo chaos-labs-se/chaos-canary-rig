@@ -488,7 +488,14 @@ def cmd_run(args: argparse.Namespace) -> int:
         template = args.cmd
     else:
         agent = (args.agent or os.environ.get("CANARY_AGENT")
-                 or load_config().get("agent") or "vibe")
+                 or load_config().get("agent"))
+        if not agent:
+            raise CanaryError(
+                "no agent configured - every user picks their own. Pass --agent NAME, "
+                "set CANARY_AGENT, or run once:\n"
+                "  canary config --set-agent NAME\n"
+                "presets: " + ", ".join(AGENT_PRESETS)
+            )
         template = resolve_agent(agent)
 
     dest = Path(tempfile.mkdtemp())  # generic name: nothing marks it as a rig
@@ -619,7 +626,8 @@ def cmd_config(args: argparse.Namespace) -> int:
     elif file_agent:
         field("default agent", f"{file_agent}  (from {path.name})")
     else:
-        field("default agent", "vibe  (built-in fallback)")
+        field("default agent", ansi("(not set)", "1;33")
+              + "  - run: canary config --set-agent NAME")
     return 0
 
 

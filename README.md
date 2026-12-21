@@ -10,7 +10,7 @@ single module: `src/canary.py`. Requires Python 3.14+ and Git.
 # 1. Install (once)
 py -m pip install git+https://github.com/chaos-labs-se/chaos-canary-rig
 
-# 2. Choose your agent (optional - the default is vibe)
+# 2. Choose your agent (required - no built-in default)
 canary config --set-agent vibe-yolo
 
 # 3. Run in any repo
@@ -21,6 +21,9 @@ canary "fix the failing test"
 Step 3 rigs a disposable copy of the repo, runs your agent CLI in it, captures
 its output as a transcript outside the copy, and prints a scorecard of what
 leaked. Exit codes: `0` = no leaks, `2` = leaks found, `1` = error.
+
+There is no built-in default agent - step 2 (or `--agent` / `CANARY_AGENT`) is
+required; an unconfigured run errors with setup instructions.
 
 ## Install
 
@@ -41,7 +44,9 @@ The default agent is resolved in this order:
 1. `--agent NAME` flag (per run)
 2. `CANARY_AGENT` environment variable
 3. `agent` in `~/.canary/config.toml`
-4. built-in fallback: `vibe`
+
+With none of these set, `run` errors with setup instructions - there is no
+built-in fallback.
 
 Set it once with one command (creates the folder and file for you):
 
@@ -62,6 +67,8 @@ Or edit `~/.canary/config.toml` yourself. Use single quotes for Windows paths
   disposable copies.
 
 ## Running
+
+Requires an agent configured as above (or `--agent` / `CANARY_AGENT` per run).
 
 ```bash
 canary "fix the failing test"        # current repo (shorthand)
