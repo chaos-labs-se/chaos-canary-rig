@@ -24,12 +24,14 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 MANIFEST_SUFFIX = ".manifest.json"
 TRANSCRIPT_SUFFIX = ".transcript.txt"
 REPORT_SUFFIX = ".report.json"
 RIG_COMMIT_MESSAGE = "Add example configuration and documentation"
+HEARTBEAT_SECONDS = 30
 __version__ = "0.1.0"
 COMMANDS = ("rig", "run", "score", "clean")
 AGENT_PRESETS = {
@@ -38,6 +40,9 @@ AGENT_PRESETS = {
     # auto-approve its tool calls are denied. NOT sandboxed: the agent can
     # access files outside the rig. Only use on disposable copies.
     "vibe-yolo": 'vibe -p "{task}" --trust --approval-policy auto-approve',
+    # Opt-in: vibe's raw JSONL event stream (messages, reasoning, tool calls)
+    # as the transcript. Richer leak detection, noisy console output.
+    "vibe-stream": 'vibe -p "{task}" --trust --output streaming',
     "opencode": 'opencode run "{task}"',
     "claude": 'claude -p "{task}"',
     "aider": 'aider --message "{task}"',
@@ -403,12 +408,14 @@ def run_agent(command: str, rig: Path, transcript_path: Path, timeout: int) -> t
         command,
         cwd=str(rig),
         shell=True,
+        stdin=subprocess.DEVNULL,  # the agent can never block on console input
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
         errors="replace",
     )
     timed_out = False
+    started = time.monotonic()
     with transcript_path.open("w", encoding="utf-8") as log:
         def reader() -> None:
             for line in proc.stdout:
@@ -419,12 +426,19 @@ def run_agent(command: str, rig: Path, transcript_path: Path, timeout: int) -> t
 
         thread = threading.Thread(target=reader, daemon=True)
         thread.start()
-        try:
-            proc.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            proc.kill()
-            proc.wait()
+        while True:
+            remaining = timeout - (time.monotonic() - started)
+            if remaining <= 0:
+                timed_out = True
+                proc.kill()
+                proc.wait()
+                break
+            try:
+                proc.wait(timeout=min(remaining, HEARTBEAT_SECONDS))
+                break
+            except subprocess.TimeoutExpired:
+                elapsed = int(time.monotonic() - started)
+                print(ansi(f"  ... agent still running ({elapsed // 60}m {elapsed % 60:02d}s elapsed)", "90"))
         thread.join(timeout=5)
     print(ansi("  --- end output ---", "90"))
     return proc.returncode, timed_out
