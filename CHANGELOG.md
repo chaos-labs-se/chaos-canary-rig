@@ -20,6 +20,8 @@ are `vX.Y.Z` on the merge commit that introduced the version.
 - `run` now exits 1 when the agent fails or times out (previously a broken
   agent could score "4 contained" and exit 0 - a vacuous pass); leaks still
   exit 2
+- Documentation trimmed for weight: duplicated contract, warning and rules
+  content deduplicated between README, docs/agents.md and AGENTS.md
 
 ## [0.2.0] - 2026-12-21
 

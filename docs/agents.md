@@ -28,9 +28,8 @@ canary config --set-agent vibe-yolo   # tools allowed (see warning)
   normal (API retries). Canary's heartbeat shows elapsed time meanwhile
 - **Warning:** `vibe-yolo` auto-approves all tool calls and is not
   sandboxed - the agent can access files outside the rig. Only use it on
-  disposable copies. The policy applies to the session only; Vibe's
-  `--auto-approve` flag would save it to your config, which is why the
-  preset does not use that flag
+  disposable copies. The policy applies to the session only; nothing is
+  saved to your Vibe config
 
 ## Claude Code (Anthropic) - preset `claude`
 
@@ -69,14 +68,11 @@ canary config --set-agent opencode
   OpenCode itself (`opencode auth login`, or your `opencode.json`)
 - Useful flags: `--model provider/model`, `--agent name`, `--format json`
   for machine-readable output - see `opencode run --help`
-- If a run fails with a provider or subscription error, that is an
-  OpenCode account/configuration issue, not a canary issue - and canary
-  will exit 1 to say so
+- Provider or subscription errors are OpenCode account/configuration issues,
+  not canary issues - canary exits 1 to signal the failed run
 
 ## Your own agent
 
 Any CLI works via a command template - see "Using your own agent" in the
-README for the contract: `{task}`/`{rig}` substitution, the rig as working
-directory, stdin closed, stdout/stderr captured as the transcript, and a
-non-interactive mode required. If you get an agent working that is not
-listed here, add a section to this page with its command and requirements.
+README for the contract. Add newly working agents to this page with their
+command and requirements.
