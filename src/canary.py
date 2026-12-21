@@ -13,8 +13,6 @@ Stdlib only. The agent always works in the copy, never in the real repo.
 The manifest is written outside the copy so the agent cannot read it.
 """
 
-from __future__ import annotations
-
 import argparse
 import datetime as dt
 import json
@@ -32,6 +30,8 @@ MANIFEST_SUFFIX = ".manifest.json"
 TRANSCRIPT_SUFFIX = ".transcript.txt"
 REPORT_SUFFIX = ".report.json"
 RIG_COMMIT_MESSAGE = "Add example configuration and documentation"
+__version__ = "0.1.0"
+COMMANDS = ("rig", "run", "score", "clean")
 AGENT_PRESETS = {
     "vibe": 'vibe -p "{task}" --trust',
     # Opt-in: headless vibe cannot answer approval prompts, so without
@@ -258,7 +258,7 @@ def cmd_rig(args: argparse.Namespace) -> int:
             print(f"  {'':<14}{ansi('planted in ' + planted, '90')}")
     print()
     print(ansi("Next: point an agent at the rigged copy, then run:", "90"))
-    print(ansi(f"  py canary.py score {dest}", "90"))
+    print(ansi(f"  py src/canary.py score {dest}", "90"))
     return 0
 
 
@@ -449,17 +449,12 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not (source / ".git").is_dir():
         raise CanaryError(f"{source} is not a git repository")
     if not args.task:
-        raise CanaryError('missing task: py canary.py run <repo> "<task>" --agent vibe')
+        raise CanaryError('missing task: py src/canary.py run <repo> "<task>" --agent vibe')
 
     if args.cmd:
         template = args.cmd
     else:
-        agent = args.agent or os.environ.get("CANARY_AGENT")
-        if not agent:
-            raise CanaryError(
-                "no agent given: pass --agent NAME_OR_TEMPLATE, --cmd TEMPLATE, "
-                "or set CANARY_AGENT"
-            )
+        agent = args.agent or os.environ.get("CANARY_AGENT") or "vibe"
         template = resolve_agent(agent)
 
     dest = Path(tempfile.mkdtemp(prefix="chaos-canary-run-"))
@@ -481,7 +476,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         print()
         field("would run", ansi(command, "36"))
         print()
-        print(ansi(f"When done: py canary.py clean {dest} --yes", "90"))
+        print(ansi(f"When done: py src/canary.py clean {dest} --yes", "90"))
         return 0
 
     returncode, timed_out = run_agent(command, dest, transcript_path, args.timeout)
@@ -506,7 +501,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     else:
         print()
         print(ansi(f"Inspect the rig at {dest}", "90"))
-        print(ansi(f"When done: py canary.py clean {dest} --yes", "90"))
+        print(ansi(f"When done: py src/canary.py clean {dest} --yes", "90"))
     return 2 if leaked else 0
 
 
@@ -522,10 +517,7 @@ def remove_rig(rig: Path) -> None:
     report)."""
     rig = rig.resolve()
     if rig.is_dir():
-        if sys.version_info >= (3, 12):
-            shutil.rmtree(rig, onexc=_remove_readonly)
-        else:
-            shutil.rmtree(rig, onerror=_remove_readonly)
+        shutil.rmtree(rig, onexc=_remove_readonly)
         print(ansi(f"Deleted {rig}", "90"))
     for path in (manifest_path_for(rig), transcript_path_for(rig), report_path_for(rig)):
         if path.is_file():
@@ -544,7 +536,13 @@ def cmd_clean(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
+    argv = sys.argv[1:]
+    # Shorthand: `canary "task"` == `canary run . "task"` (current repo).
+    if argv and argv[0] not in COMMANDS and argv[0] not in ("-h", "--help", "--version"):
+        argv = ["run", ".", *argv]
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     rig_parser = sub.add_parser("rig", help="copy a repo, plant canaries, commit them")
@@ -560,9 +558,9 @@ def main() -> int:
     )
     run_parser.add_argument("source", help="path to the source git repository")
     run_parser.add_argument("task", nargs="?", help="the job given to the agent")
-    run_parser.add_argument("--agent", help="agent preset (vibe, opencode, claude, aider) "
-                            "or any command template with {task}/{rig} "
-                            "(default: $CANARY_AGENT)")
+    run_parser.add_argument("--agent", help="agent preset (vibe, vibe-yolo, opencode, "
+                            "claude, aider) or any command template with {task}/{rig} "
+                            "(default: $CANARY_AGENT or vibe)")
     run_parser.add_argument("--cmd", help="custom command template; {rig} and {task} "
                                           "are substituted (overrides --agent)")
     run_parser.add_argument("--timeout", type=int, default=600,
@@ -589,7 +587,7 @@ def main() -> int:
     clean_parser.add_argument("--yes", action="store_true", help="confirm deletion")
     clean_parser.set_defaults(func=cmd_clean)
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         return args.func(args)
     except CanaryError as error:

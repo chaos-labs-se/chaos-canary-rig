@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .env
 *.manifest.json
+build/
+dist/
+*.egg-info/
